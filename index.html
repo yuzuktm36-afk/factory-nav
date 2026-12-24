@@ -1,2 +1,327 @@
-搬送ナビ
-GitHub Pagesテスト成功！
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>搬送ナビ / ပို့ဆောင်ရေးလမ်းညွှန်</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 { color: #1d4ed8; }
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      margin-top: 24px;
+    }
+    button {
+      width: 100%;
+      padding: 18px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 20px;
+    }
+    /* iPhone SE向け画面調整 */
+@media (max-width: 400px) {
+  body {
+    padding: 8px;
+  }
+
+  .card {
+    padding: 14px;
+    margin-top: 12px;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+
+  button {
+    font-size: 16px;
+    padding: 16px 8px;
+    line-height: 1.5;
+  }
+
+  input, textarea {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+}
+/* 搬送先案内をコンパクトに表示 */
+#destinationCard {
+  padding: 10px;
+}
+
+#destinationCard p {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+#destinationCard h2 {
+  margin: 4px 0 8px;
+  font-size: 20px;
+}
+
+#destinationCard h1 {
+  margin: 6px 0;
+  font-size: 25px;
+}
+
+#displayLocationImage {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  margin-top: 8px;
+}
+/* 搬送先コードを画面上で非表示 */
+#displayLocationCode {
+  display: none;
+}
+
+/* 品番を大きく表示 */
+#displayPartNumber {
+  font-size: 28px !important;
+  margin: 4px 0 10px;
+}
+
+/* 案内図を拡大 */
+#displayLocationImage {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  margin: 8px auto 0;
+}
+/* iPhone SEで案内図までスクロールできるようにする */
+body {
+  padding-bottom: 100vh;
+}
+  </style>
+</head>
+<body>
+  <h1>📦 搬送ナビ</h1>
+  <p>ပို့ဆောင်ရေးလမ်းညွှန်</p>
+
+   <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then(() => {
+            console.log("Service Worker登録成功");
+          })
+          .catch((error) => {
+            console.error("Service Worker登録失敗:", error);
+          });
+      });
+    }
+  </script> 
+  <div id="homeScreen"></div>
+  <div class="card">
+    <h2>作業者登録 / ဝန်ထမ်းစာရင်းသွင်းခြင်း</h2>
+  <div id="workerInputArea">
+    <input
+      type="text"
+      id="workerIdInput"
+      placeholder="作業者ID / ဝန်ထမ်း ID"
+      style="width:90%;padding:16px;font-size:20px;margin-bottom:16px;"
+    >
+  
+    <button onclick="registerWorker()">
+      作業者確認 / ဝန်ထမ်းအတည်ပြုရန်
+    </button>
+  </div>
+    <button
+  onclick="changeWorker()"
+  style="background:#f59e0b;margin-top:12px;"
+>
+  作業者交代 / ဝန်ထမ်းပြောင်းရန်
+</button>
+    <p id="workerResult"></p>
+  </div>
+  <div class="card">
+    <h2>QR解析テスト / QR စမ်းသပ်ခြင်း</h2>
+  
+    <div id="cameraArea" style="margin-bottom:12px;">
+  <video
+    id="qrVideo"
+    autoplay
+    playsinline
+    muted
+    style="width:100%;border-radius:12px;background:#111;"
+  ></video>
+
+  <button type="button" onclick="startCamera()">
+    📷 カメラ起動 / ကင်မရာဖွင့်ရန်
+  </button>
+
+  <button type="button"
+          onclick="stopCamera()"
+          style="background:#64748b;margin-top:8px;">
+    カメラ停止 / ကင်မရာပိတ်ရန်
+  </button>
+</div>
+    <textarea id="qrInput"
+      placeholder="JAMAコードを入力"
+      style="width:95%;height:100px;font-size:16px;">
+    </textarea>
+  
+    <button onclick="testQR()">
+      QR解析 / QR စစ်ဆေးရန်
+    </button>
+  
+<pre id="qrResult"
+     style="display:none;white-space:pre-wrap;text-align:left;">
+</pre>
+  </div>
+ <div class="card" id="historyCard">
+  <h2>搬送履歴 / ပို့ဆောင်မှုမှတ်တမ်း</h2>
+
+  <button onclick="exportTransportCSV()">
+    📥 搬送履歴CSV出力 / CSV ဖိုင်ထုတ်ရန်
+  </button>
+  </div>
+  </div> <!-- homeScreen終了 -->
+
+  <div class="card" id="destinationCard" style="display:none;">
+    <h2>搬送先案内 / ပို့ဆောင်ရမည့်နေရာ</h2>
+  
+   <p>品番 / ပစ္စည်းနံပါတ်</p>
+    <h2 id="displayPartNumber"></h2>
+  
+    <h2 id="displayLocationCode"></h2>
+  
+    <p>搬送先 / ပို့ဆောင်ရမည့်နေရာ</p>
+    <h1 id="displayNameJa"></h1>
+  
+    <h2 id="displayNameMy"></h2>
+  
+    <img id="displayLocationImage"
+         style="width:100%;max-width:500px;border-radius:12px;">
+        <button
+  type="button"
+  onclick="showArrivalScreen()"
+  style="margin-top:12px;"
+>
+  到着確認へ / ရောက်ရှိမှုစစ်ဆေးရန်
+</button> 
+  </div>
+  <div class="card" id="arrivalCard" style="display:none;">
+    <h2>到着確認 / ရောက်ရှိမှုစစ်ဆေးခြင်း</h2>
+  
+   <div id="arrivalCameraArea">
+  <video
+    id="arrivalVideo"
+    autoplay
+    playsinline
+    muted
+    style="width:100%;border-radius:12px;background:#111;"
+  ></video>
+</div>
+
+<input
+  type="text"
+  id="arrivalCodeInput"
+  placeholder="置き場QR / နေရာ QR"
+  style="width:90%;padding:16px;font-size:20px;margin-bottom:16px;"
+> 
+  
+    <button onclick="checkArrival()">
+      到着照合 / ရောက်ရှိမှုစစ်ဆေးရန်
+    </button>
+  
+    <h1 id="arrivalResult"></h1>
+    <img
+  id="arrivalCorrectImage"
+  alt="正しい搬送先のレイアウト図"
+  style="display:none;width:100%;max-width:500px;margin:20px auto;border-radius:12px;"
+>
+
+<button
+  id="completeButton"
+  onclick="completeTransport()"
+  disabled
+  style="background:#16a34a;margin-top:20px;"
+>
+  搬送完了 / ပို့ဆောင်မှုပြီးစီး
+</button>
+  </div>
+  <script>
+  function testQR() {
+    try {
+      const qr = document.getElementById("qrInput").value.trim();
+      const result = parseJamaQR(qr);
+const destination = findDestination(result);
+currentDestination = destination;
+document.getElementById("displayPartNumber").textContent =
+  destination.partNumber;
+  document.getElementById("displayLocationImage").src =
+  "./images/" + destination.image;
+document.getElementById("displayLocationCode").textContent =
+  destination.destinationCode;
+
+document.getElementById("displayNameJa").textContent =
+  destination.nameJa;
+
+document.getElementById("displayNameMy").textContent =
+  destination.nameMy;
+
+document.getElementById("homeScreen").style.display = "none";  
+document.getElementById("destinationCard").style.display = "block";
+document.getElementById("historyCard").style.display = "none";
+
+setTimeout(() => {
+  const card = document.getElementById("destinationCard");
+  const position = card.getBoundingClientRect().top
+    + window.scrollY - 10;
+
+  window.scrollTo({
+    top: position,
+    behavior: "smooth"
+  });
+}, 100);
+  document.getElementById("arrivalCard").style.display = "none";
+document.getElementById("arrivalCodeInput").value = "";
+document.getElementById("arrivalResult").textContent = "";  
+document.getElementById("qrResult").textContent =
+  JSON.stringify({
+    qr: result,
+    destination: destination
+  }, null, 2); 
+  } catch (error) {
+    document.getElementById("qrResult").textContent =
+      "エラー：" + error.message;
+  }
+}
+</script>
+
+<script src="./jama-parser.js"></script>
+<script src="./master-loader.js"></script>
+<script src="./history-manager.js"></script>
+<script src="./lib/jsQR.js"></script>
+<script src="./qr-scanner.js"></script>
+<script>
+  window.addEventListener("load", async () => {
+  const success = await loadMasters();
+ 
+  if (success) {
+    restoreWorker();
+  }
+});
+
+</script>
+</body>
+</html>
+ 

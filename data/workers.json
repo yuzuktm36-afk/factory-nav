@@ -1,0 +1,14 @@
+[
+    {
+      "workerId": "1",
+      "workerName": "市川",
+      "qrName": "YUZURU ICHIKAWA,",
+      "enabled": true
+    },
+    {
+      "workerId": "2",
+      "workerName": "平林",
+      "qrName": "YOSHIMASA HIRABAYASHI,",
+      "enabled": true
+    }
+  ]

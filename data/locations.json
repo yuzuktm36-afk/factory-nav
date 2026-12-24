@@ -1,0 +1,23 @@
+[
+    {
+      "locationCode": "A01",
+      "nameJa": "BA1完成品置き場",
+      "nameMy": "BA1 အချောထည်ထားရှိရာနေရာ",
+      "image": "A01.jpg",
+      "enabled": true
+    },
+    {
+      "locationCode": "B01",
+      "nameJa": "BA2完成品置き場",
+      "nameMy": "BA2 အချောထည်ထားရှိရာနေရာ",
+      "image": "B01.jpg",
+      "enabled": true
+    },
+    {
+      "locationCode": "C01",
+      "nameJa": "BA3端数外観",
+      "nameMy": "BA3 အရေအတွက်မပြည့်သောပစ္စည်းများ၏ အပြင်ပန်းစစ်ဆေးခြင်း",
+      "image": "C01.jpg",
+      "enabled": true
+    }
+  ]

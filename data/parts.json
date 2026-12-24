@@ -1,0 +1,27 @@
+[
+    {
+      "kanbanId": "10001",
+      "partNumber": "1502505290",
+      "destinationCode": "A01",
+      "enabled": true
+    },
+    
+    {
+      "kanbanId": "10003",
+      "partNumber": "1502508070",
+      "destinationCode": "A01",
+      "enabled": true
+    },
+    {
+      "kanbanId": "10004",
+      "partNumber": "2560500110",
+      "destinationCode": "B01",
+      "enabled": true
+    },
+    {
+      "kanbanId": "10005",
+      "partNumber": "2560500170",
+      "destinationCode": "B01",
+      "enabled": true
+    }
+  ]

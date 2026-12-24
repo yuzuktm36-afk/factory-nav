@@ -1,0 +1,12 @@
+{
+    "name": "工場内搬送ナビゲーション",
+    "short_name": "搬送ナビ",
+    "description": "日本語・ミャンマー語対応の工場内搬送支援アプリ",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#f1f5f9",
+    "theme_color": "#2563eb",
+    "lang": "ja"
+  }
+  
